@@ -1624,7 +1624,7 @@ llama_model_qwen4exp::graph::qsa_sel llama_model_qwen4exp::graph::build_qsa_sel(
     // runs the query projection, the attention, its gate and the output projection slice by slice
     static const int64_t att_slice = [] { const char * e = getenv("LLAMA_QSA_ATT_SLICE"); return e ? (int64_t) atoll(e) & ~(int64_t) 15 : (int64_t) 4096; }();
     if (qsa_tiles && att_slice > 0 && att_slice < n_tokens && pos_mode && cparams.flash_attn) {
-        res_d.tiles_slice = [=, this](int64_t t0, int64_t n) {
+        res_d.tiles_slice = [=](int64_t t0, int64_t n) {
             ggml_tensor * sel_s   = nullptr;
             ggml_tensor * score_s = nullptr;
             for (int64_t u0 = t0; u0 < t0 + n; u0 += n_slice) {
