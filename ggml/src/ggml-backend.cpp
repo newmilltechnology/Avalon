@@ -3525,8 +3525,8 @@ static void ggml_backend_sched_galloc_free(struct ggml_backend_sched * sched) {
     sched->plan_galloc  = nullptr;
 }
 
-void ggml_backend_sched_set_small(ggml_backend_sched_t sched, bool small) {
-    sched->want_small = small;
+void ggml_backend_sched_set_small(ggml_backend_sched_t sched, bool is_small) {
+    sched->want_small = is_small;
 }
 
 ggml_backend_sched_t ggml_backend_sched_new(

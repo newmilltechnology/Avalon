@@ -362,6 +362,8 @@ static __global__ void k_qattn_i8(const qattn_args a) {
 #define QATTN_F16_DEVICE 1
 #endif
 
+// _Float16 and ext_vector_type are clang/HIP extensions; nvcc with an MSVC host rejects them. Only the HIP kernels use them.
+#if defined(GGML_USE_HIP)
 typedef _Float16 qattn_h16 __attribute__((ext_vector_type(16)));
 typedef _Float16 qattn_h2  __attribute__((ext_vector_type(2)));
 typedef float    qattn_f8  __attribute__((ext_vector_type(8)));
@@ -374,6 +376,7 @@ static __device__ __forceinline__ qattn_f8 qattn_wmma(const qattn_h16 a, const q
     return c;
 #endif // defined(QATTN_F16_DEVICE)
 }
+#endif // defined(GGML_USE_HIP)
 
 struct qattn_f16_smem {
     float   part[4][16][33];   // q.k of each wave's 64 values: [wave][head][cell]
@@ -397,7 +400,9 @@ struct qattn_f16_smem {
 // against the fork's 28 of 16 bytes. RX 7900 XT, 9536 queries of 2048 cells over 24576, standalone bench: 29.8 ms, KSC
 // 29.3, KSC + ALN 26.5 (the fork's kernel on its int8 K / V: 29.3), the same output bit for bit with and without ALN;
 // a prompt of 19k: the attention 660 -> 589 ms (the fork's: 616).
+#if defined(GGML_USE_HIP)
 typedef uint32_t qattn_u4a __attribute__((ext_vector_type(4), aligned(4)));
+#endif // defined(GGML_USE_HIP)
 
 template <bool KSC, bool ALN>
 static __global__ void __launch_bounds__(128) k_qattn_f16(const qattn_args a) {

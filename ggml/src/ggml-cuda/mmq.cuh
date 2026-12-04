@@ -1046,7 +1046,9 @@ static __device__ __forceinline__ void mul_mat_q_process_tile(
     if (fixup) {
         write_back(sum, ids_dst, tmp_fixup + blockIdx.x*(J*I), y_scale, I, I, J);
     } else if constexpr (summed) {
-        constexpr bool mma = write_back == ggml_cuda_mmq_write_back_mma<type, J, fallback, prec_src1>;
+        // the mma layout is the one whose write_back is ggml_cuda_mmq_write_back_mma (ggml_cuda_mmq_get_util_funcs); nvcc with
+        // an MSVC host does not take a comparison of function pointers as a constant expression
+        constexpr bool mma = ggml_cuda_mmq_get_config(type, J, fallback, prec_src1).use_mma_data_layout();
         if constexpr (mma) {
             ggml_cuda_mmq_write_back_mma<type, J, fallback, prec_src1, true>(sum, ids_dst, dst, y_scale, stride_col_dst, tile_x_max_i, tile_y_max_j);
         } else {
