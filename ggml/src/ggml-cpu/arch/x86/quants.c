@@ -4916,7 +4916,7 @@ GGML_MULTI_INLINE void ggml_vec_dot_q2_0_q8_0_multi_n(int n, float * GGML_RESTRI
 // each block of 16 included) for every activation row, then |w| times q8 with w's sign and the two scales of the
 // block by madd, as iq3_k. iq4_k picks the grid pair of a block of 32 among four registers (ik_llama.cpp's AVX2
 // path), iq5_k and iq6_k look up the base grid and add the shift (+2, +1) of each half.
-static inline __attribute__((always_inline)) void ggml_vec_dot_iq4_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
+GGML_MULTI_INLINE void ggml_vec_dot_iq4_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
 #if defined __AVX2__
     const block_iq4_k * GGML_RESTRICT x = vx;
     const int nb = n / QK_K;
@@ -4952,7 +4952,7 @@ static inline __attribute__((always_inline)) void ggml_vec_dot_iq4_k_q8_0_multi_
                              MM256_SET_M128I(_mm_set1_epi8(d), _mm_setzero_si128()), _mm256_set1_epi8(d) }
 #endif
 
-static inline __attribute__((always_inline)) void ggml_vec_dot_iq5_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
+GGML_MULTI_INLINE void ggml_vec_dot_iq5_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
 #if defined __AVX2__
     const block_iq5_k * GGML_RESTRICT x = vx;
     const int nb = n / QK_K;
@@ -4985,7 +4985,7 @@ static inline __attribute__((always_inline)) void ggml_vec_dot_iq5_k_q8_0_multi_
 #endif
 }
 
-static inline __attribute__((always_inline)) void ggml_vec_dot_iq6_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
+GGML_MULTI_INLINE void ggml_vec_dot_iq6_k_q8_0_multi_n(int n, float * GGML_RESTRICT s, const void * GGML_RESTRICT vx, const void * const * vy, const int nc) {
 #if defined __AVX2__
     const block_iq6_k * GGML_RESTRICT x = vx;
     const int nb = n / QK_K;
