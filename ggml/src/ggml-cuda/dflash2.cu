@@ -250,7 +250,11 @@ struct ggml_cuda_dflash2 {
         if (cudaMalloc((void **) &tmp, max_bytes) != cudaSuccess) { err = "dflash2: upload scratch"; return false; }
         struct TmpFree { uint8_t * p; ~TmpFree() { cudaFree(p); } } tmp_free{ tmp };
         for (const auto & t : tensors) {
+#ifdef _WIN32
+            _fseeki64(f, (__int64) data_off + (__int64) t.off, SEEK_SET);   // no fseeko on Windows, and its off_t is 32 bits
+#else
             fseeko(f, data_off + (off_t) t.off, SEEK_SET);
+#endif
             if (std::fread(stage.data(), 1, t.bytes, f) != t.bytes) { err = "dflash2: the pack is shorter than its index"; return false; }
             if (t.dtype == "q8_0") {
                 cudaMemcpy(tmp, stage.data(), t.bytes, cudaMemcpyHostToDevice);

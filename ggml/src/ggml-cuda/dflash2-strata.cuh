@@ -372,6 +372,8 @@ inline bool qwen_defaults_026() { return false; }
 inline bool sm120_series() { return false; }
 inline bool is_sm120(int, int) { return false; }
 inline bool nv8211_device(int) { return false; }
+// the compute capability's major as the device attribute reports it (CUDA: already the major; not in the port)
+inline int cc_major_of(int major) { return major; }
 }  // namespace strata
 
 // the byte dot product: ggml's (per architecture), not __dp4a
